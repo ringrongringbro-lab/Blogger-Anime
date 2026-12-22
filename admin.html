@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hindi Anime - Admin</title>
+<style>
+:root{--bg:#05080f;--c:#0d111b;--c2:#141b29;--b:#16312d;--g1:#00ff88;--g2:#00e5ff;--t:#f1f5f9;--m:#94a3b8;--r:#ff4d6a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.5 "Segoe UI",system-ui,sans-serif;max-width:640px;margin:auto;padding:14px 14px 70px}
+h1{font:800 22px Georgia,serif;text-align:center;color:var(--g1);margin-bottom:12px}h3{color:var(--g1);font-size:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:6px}
+.tab{flex:0 0 auto;background:var(--c);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:9px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,var(--g1),var(--g2));color:#00130a;border-color:transparent}
+.box{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--m);margin:12px 0 4px;font-weight:700}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:12px;font:inherit}
+textarea{resize:vertical;font:13px ui-monospace,Menlo,monospace}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g1)}
+.btn{display:block;width:100%;background:linear-gradient(90deg,var(--g1),var(--g2));color:#00130a;border:0;border-radius:14px;padding:14px;font:800 16px inherit;cursor:pointer;margin-top:14px}
+.btn.o{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:600}.btn:disabled{opacity:.5}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qs button{background:var(--c2);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:12px;font:800 15px inherit;cursor:pointer}.qs .on{background:var(--g1);color:#00130a}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--b);font-size:14px;word-break:break-all}.li:last-child{border:0}
+.li small,.note{color:var(--m);font-size:13px}.note{margin-top:8px}
+.sm{background:none;border:1px solid var(--r);color:var(--r);border-radius:8px;padding:5px 11px;cursor:pointer;font:700 12px inherit;flex:0 0 auto}.sm.g{border-color:var(--g1);color:var(--g1)}
+.ok{color:var(--g1)}.bad{color:var(--r)}code{background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:1px 6px;color:var(--g1);font-size:12px}
+#ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g1);color:#00130a;padding:10px 18px;border-radius:12px;font-weight:700;display:none;z-index:9;max-width:90%}
+</style>
+</head>
+<body>
+<h1>Hindi Anime Admin</h1>
+<div id="app"></div><div id="ts"></div>
+<script>
+/* SETTING: apne Worker ka link yahan daalo */
+var API="https://hindi-anime-api.YOURNAME.workers.dev";
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap=t=>t.trim().replace(/\s+/g," ").replace(/\b\w/g,c=>c.toUpperCase()),nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+const slug=(n,y)=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+(y||"na");
+let tab="post",q="HD",bq="HD",P=[],PL=0,BP=null,mq="";
+function toast(m){const t=$("#ts");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)}
+async function ad(a,b){const r=await fetch(API+"/api/admin/"+a,{method:"POST",headers:{"x-admin":sessionStorage.ak||"","content-type":"application/json"},body:JSON.stringify(b||{})});const d=await r.json().catch(()=>({error:"Server jawab nahi de raha"}));if(!r.ok)throw d.error||"Error";return d}
+function cf(b,fn){if(b.dataset.s)return fn();b.dataset.s=1;const t=b.textContent;b.textContent="Pakka?";setTimeout(()=>{b.dataset.s="";b.textContent=t},3000)}
+function qs(x,id){if(id=="q")q=x;else bq=x;document.querySelectorAll("#"+id+"b button").forEach(b=>b.classList.toggle("on",b.textContent==x))}
+const qb=(id,v)=>`<div class="qs" id="${id}b">${["FHD","HD","SD"].map(x=>`<button class="${x==v?"on":""}" onclick="qs('${x}','${id}')">${x}</button>`).join("")}</div>`;
+const popts=f=>P.filter(p=>p.name.toLowerCase().includes((f||"").toLowerCase())).map(p=>`<option value="${p.code}">${esc(p.name)} (${p.code})</option>`).join("")||"<option value=''>Pehle post add karo</option>";
+const KM={name:"name",animename:"name",title:"name",post:"name",anime:"name",category:"cat",cat:"cat",type:"cat",genre:"genre",genres:"genre",tags:"genre",year:"y",release:"y",releasedate:"y",story:"story",shortstory:"story",synopsis:"story",plot:"story",image:"img",poster:"img",imageurl:"img",season:"s",episode:"e",ep:"e",quality:"q",download:"dl",downloadlink:"dl",dl:"dl",play:"play",playlink:"play"};
+function parse(t){const o={};let k=null;t.split(/\r?\n/).forEach((l,i)=>{const s=l.trim();if(!s)return;const m=s.match(/^([A-Za-z ]{2,22}?)\s*[:=]\s*(.*)$/),f=m&&KM[m[1].toLowerCase().replace(/[^a-z]/g,"")];
+ if(f){k=f;f=="dl"?(o.dls=o.dls||[]).push(m[2].trim()):o[f]=m[2].trim()}
+ else if(/^https?:\/\//.test(s)){k=="dl"?o.dls.push(s):o.img||(o.img=s)}
+ else if(/^(#\S+\s*)+$/.test(s))o.genre=((o.genre||"")+" "+s).trim();
+ else if(k&&k!="dl")o[k]+=" "+s;else if(!o.name&&i==0)o.name=s});return o}
+const isS=l=>/^\s*(name|title|anime name|post|post name)\s*[:=]/i.test(l);
+function blocks(t){const B=[];let c=[];t.split(/\r?\n/).forEach(l=>{if(isS(l)&&c.some(isS)){B.push(c.join("\n"));c=[]}c.push(l)});if(c.some(isS))B.push(c.join("\n"));return B}
+const rf=(id,i)=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("#"+id).value=r.result;toast("File load hui")};r.readAsText(f)};
+async function R(){
+ if(!sessionStorage.ak){$("#app").innerHTML=`<div class="box"><h3>Admin Login</h3><label>PASSWORD</label><input id="pwi" type="password" onkeydown="if(event.key=='Enter')lg()"><button class="btn" onclick="lg()">Login</button></div>`;return}
+ const T=[["post","Add Post"],["ep","Episodes"],["bulk","Bulk"],["man","Manage"],["sh","Shortener"],["se","Settings"]];
+ $("#app").innerHTML=`<div class="tabs">${T.map(t=>`<button class="tab ${t[0]==tab?"on":""}" onclick="tab='${t[0]}';BP=null;R()">${t[1]}</button>`).join("")}<button class="tab" onclick="sessionStorage.ak='';R()">Logout</button></div><div id="v"><p class="note">Load ho raha hai...</p></div>`;
+ try{if(!PL){P=await ad("posts");PL=1}$("#v").innerHTML=await V[tab]();if(tab=="ep")el()}catch(e){$("#v").innerHTML=`<p class="bad">${esc(e)}</p>`}}
+async function lg(){sessionStorage.ak=$("#pwi").value;try{await ad("ping");R()}catch(e){sessionStorage.ak="";toast(String(e))}}
+const V={
+post:async()=>`<div class="box"><h3>Naya Post</h3><label>SMART PASTE</label><textarea id="pst" rows="5" oninput="fp()" placeholder="Name: ...&#10;Category: Hindi Subbed Anime&#10;Genre: #action #fantasy&#10;Year: 2026&#10;Story: ...&#10;Image: https://i.postimg.cc/..."></textarea><label>NAME *</label><input id="a1"><label>IMAGE URL (postimages ka direct link)</label><input id="a2"><label>CATEGORY *</label><select id="a4"><option>Hindi Subbed Anime</option><option>Hindi Dubbed Anime</option></select><label>GENRES (comma ya # se)</label><input id="a3"><label>RELEASE YEAR</label><input id="a5"><label>SHORT STORY</label><textarea id="a6" rows="3"></textarea><button class="btn" id="pb" onclick="addPost()">Publish Post</button><p class="note">Post Blogger par jati hai, code apne aap banta hai (<code>naruto-2002</code>).</p></div>`,
+ep:async()=>`<div class="box"><h3>Episode Add</h3><label>SMART PASTE</label><textarea id="pst" rows="4" oninput="fe()" placeholder="Post: Naruto&#10;Season: 1&#10;Ep: 5&#10;Quality: HD&#10;Download: https://..."></textarea><label>ANIME DHUNDHO</label><input id="sq" oninput="$('#sp').innerHTML=popts(this.value);el()"><select id="sp" onchange="el()" style="margin-top:8px">${popts()}</select><div class="r2"><div><label>SEASON</label><input id="e1" type="number" value="1" min="1"></div><div><label>EPISODE NO *</label><input id="e2" placeholder="01"></div></div><label>QUALITY</label>${qb("q",q)}<label>PLAY LINK (optional)</label><input id="e4"><label>DOWNLOAD LINK *</label><input id="e3"><button class="btn" onclick="addEp()">+ Add Episode</button></div><div class="box" id="elb"></div>`,
+bulk:async()=>`<div class="box"><h3>Bulk Posts (images ke saath)</h3><p class="note">.txt file ya paste. Har block <code>Name:</code> se shuru. Image ke liye <code>Image:</code> me postimages ka link.</p><input type="file" accept=".txt,text/plain" onchange="rf('bp',this)" style="margin-top:8px"><textarea id="bp" rows="6" placeholder="Name: ...&#10;Category: Hindi Subbed Anime&#10;Genre: #action #comedy&#10;Year: 2026&#10;Story: ...&#10;Image: https://i.postimg.cc/..."></textarea><button class="btn o" onclick="pBP()">Check karo</button></div>
+<div class="box"><h3>Bulk Episodes</h3><p class="note">Range: <code>Ep: 01-06</code> + har episode ki Download line, ya ek link jisme <code>{ep}</code> ho.</p><input type="file" accept=".txt,text/plain" onchange="rf('be',this)" style="margin-top:8px"><textarea id="be" rows="6" placeholder="Post: Naruto&#10;Season: 1&#10;Ep: 01-03&#10;Quality: FHD&#10;Download: https://x.com/ep{ep}"></textarea><button class="btn o" onclick="pBE()">Check karo</button></div>
+<div class="box"><h3>Quick Links</h3><p class="note">Ek anime ke liye sirf links paste karo, episode number auto lagega.</p><label>ANIME</label><select id="b0">${popts()}</select><label>QUALITY</label>${qb("bq",bq)}<div class="r2"><div><label>SEASON</label><input id="b1" type="number" value="1" min="1"></div><div><label>START EPISODE</label><input id="b2" type="number" value="1" min="1"></div></div><label>LINKS (ek line me ek)</label><textarea id="bt" rows="5"></textarea><button class="btn o" onclick="pQL()">Check karo</button></div><div id="bv"></div>`,
+man:async()=>`<div class="box"><h3>Posts Manage</h3><input id="mq" value="${esc(mq)}" placeholder="Post dhundho..." oninput="mq=this.value;ml()" style="margin-top:8px"><div id="ml"></div></div>`,
+sh:async()=>{const L=await ad("shList");return `<div class="box"><h3>Shortener (max 3)</h3><p class="note">Ek bhi ho to chalega. Har episode click par agla shortener use hoga aur naya link banega.</p>${L.length<3?`<label>API URL (GP Links / Adrolinks ka API link)</label><input id="s1" placeholder="https://api.gplinks.com/api"><label>API KEY</label><input id="s2"><label>MINIMUM SECOND (isse jaldi wapas aaya to bypass maana jayega)</label><input id="s3" type="number" value="20" min="5"><button class="btn" onclick="shAdd()">Add Shortener</button>`:'<p class="note ok">3 shortener lag chuke hain.</p>'}</div>${L.length?`<div class="box">${L.map(s=>`<div class="li"><span>${esc(s.url)}<br><small>key: ${esc(s.a)}*** - min ${s.min_sec}s</small></span><button class="sm" onclick="cf(this,()=>shDel(${s.id}))">Delete</button></div>`).join("")}</div>`:""}`},
+se:async()=>{const s=await ad("getSet");return `<div class="box"><h3>Settings</h3><label>TELEGRAM CHANNEL LINK</label><input id="c1" value="${esc(s.channel)}" placeholder="https://t.me/..."><label>POP-UP AD SCRIPT</label><textarea id="c2" rows="5">${esc(s.popup)}</textarea><button class="btn" onclick="saveSet()">Save</button></div>`}};
+function fp(){const o=parse($("#pst").value);[["name","a1"],["img","a2"],["y","a5"],["story","a6"],["genre","a3"]].forEach(([k,i])=>o[k]!=null&&($("#"+i).value=o[k]));if(o.cat){const c=cap(o.cat),s=$("#a4");if(![...s.options].some(x=>x.text==c))s.add(new Option(c));s.value=c}}
+async function addPost(){const name=$("#a1").value.trim();if(!name)return toast("Name likho");const b=$("#pb");b.disabled=true;b.textContent="Publish ho raha hai...";
+ try{await ad("addPost",{name,img:$("#a2").value.trim(),cat:$("#a4").value,genres:$("#a3").value,year:$("#a5").value.trim(),story:$("#a6").value.trim()});PL=0;toast("Post publish ho gayi");R()}catch(e){toast(String(e));b.disabled=false;b.textContent="Publish Post"}}
+function fe(){const o=parse($("#pst").value);if(o.name){$("#sq").value=o.name;$("#sp").innerHTML=popts(o.name)}o.s&&($("#e1").value=o.s);o.e&&($("#e2").value=o.e);o.q&&qs(o.q.toUpperCase(),"q");o.play&&($("#e4").value=o.play);o.dls&&($("#e3").value=o.dls[0]);el()}
+async function el(){const c=$("#sp").value,b=$("#elb");if(!c){b.innerHTML="";return}try{const L=await ad("eps",{code:c});b.innerHTML=`<h3>Is post ke episodes (${L.length})</h3>`+L.map(e=>`<div class="li"><span>S${e.season} E${esc(e.ep)} <small>${e.quality}</small></span><button class="sm" onclick="cf(this,()=>delEp(${e.id}))">Delete</button></div>`).join("")}catch(e){b.textContent=e}}
+async function delEp(id){try{await ad("delEp",{id});el()}catch(e){toast(String(e))}}
+async function addEp(){const code=$("#sp").value,l=$("#e3").value.trim(),e=$("#e2").value.trim();if(!code||!e||!/^https?:\/\//.test(l))return toast("Post, episode no aur sahi download link zaroori hai");
+ try{await ad("addEps",{items:[{code,s:+$("#e1").value||1,e,q,l,pl:$("#e4").value.trim()}]});toast("Episode add ho gaya");$("#e2").value=/^\d+$/.test(e)?String(+e+1).padStart(e.length,"0"):"";$("#e3").value="";$("#e4").value="";el()}catch(x){toast(String(x))}}
+function show(out,bad,nf,k){BP={k,out};$("#bv").innerHTML=`<div class="box"><h3 class="${out.length?"ok":"bad"}">${out.length} ${k=="po"?"anime":"episode"} tayyar</h3>${bad.length?`<p class="note bad">Galat: ${esc(bad.slice(0,20).join(" | "))}</p>`:""}${nf.length?`<p class="note bad">Post nahi mili: ${esc([...new Set(nf)].slice(0,20).join(", "))}</p>`:""}${out.slice(0,5).map(o=>`<div class="li"><span>${esc(o.name||"S"+o.s+" E"+o.e+" "+o.q)}</span><small>${esc(o.code||"")}</small></div>`).join("")}${out.length>5?`<p class="note">...aur ${out.length-5}</p>`:""}${out.length?`<button class="btn" id="sb" onclick="saveB()">Sab save karo (${out.length})</button>`:""}</div>`;$("#bv").scrollIntoView({behavior:"smooth"})}
+function pBP(){const out=[],bad=[];blocks($("#bp").value).map(parse).forEach((o,i)=>o.name&&o.cat?out.push({name:o.name,img:o.img||"",genres:o.genre||"",cat:cap(o.cat),year:o.y||"",story:o.story||"",code:slug(o.name,o.y)}):bad.push("#"+(i+1)));show(out,bad,[],"po")}
+function pBE(){const out=[],bad=[],nf=[];blocks($("#be").value).map(parse).forEach((o,i)=>{const p=P.find(p=>nz(p.name)==nz(o.name||""));if(!p)return nf.push(o.name||"#"+(i+1));
+ const m=(o.e||"").match(/^(\d+)\s*[-\u2013]\s*(\d+)$/),a=m?+m[1]:+o.e,b=m?+m[2]:a,w=(m?m[1]:o.e||"").length,n=b-a+1,d=o.dls||[],qq=(o.q||"HD").toUpperCase();
+ if(!(a>0)||n<1||!d.length||!/^(FHD|HD|SD)$/.test(qq)||(d.length>1&&d.length!=n)||(d.length==1&&n>1&&!d[0].includes("{ep}")))return bad.push(o.name+" ep "+o.e);
+ for(let k=0;k<n;k++){const e=String(a+k).padStart(w,"0");out.push({code:p.code,s:+o.s||1,e,q:qq,l:d.length==n&&n>1?d[k]:d[0].replace("{ep}",e),pl:o.play||""})}});show(out,bad,nf,"ep")}
+function pQL(){const code=$("#b0").value;if(!code)return toast("Pehle post add karo");let n=+$("#b2").value||1;const s=+$("#b1").value||1,out=[],bad=[];
+ $("#bt").value.split("\n").map(x=>x.trim()).filter(Boolean).forEach((l,i)=>/^https?:\/\//.test(l)?out.push({code,s,e:String(n++),q:bq,l,pl:""}):bad.push("line "+(i+1)));show(out,bad,[],"ep")}
+async function saveB(){if(!BP)return;const b=$("#sb"),L=BP.out,k=BP.k,N=k=="po"?8:100;b.disabled=true;let ok=0,err=[];
+ try{for(let i=0;i<L.length;i+=N){b.textContent=`Upload ho raha hai... ${i}/${L.length}`;const r=await ad(k=="po"?"bulkPosts":"addEps",{items:L.slice(i,i+N)});ok+=r.ok||0;err=err.concat(r.err||[])}
+ }catch(e){err.push(String(e))}
+ PL=0;BP=null;$("#bv").innerHTML=`<div class="box"><h3 class="${err.length?"bad":"ok"}">${ok} save ho gaye</h3>${err.length?`<p class="note bad">${esc(err.slice(0,10).join(" | "))}<br>Dobara upload karo, jo ho chuka wo update ho jayega, duplicate nahi banega.</p>`:""}</div>`}
+function ml(){const f=mq.toLowerCase();$("#ml").innerHTML=P.filter(p=>p.name.toLowerCase().includes(f)).slice(0,40).map(p=>`<div class="li" style="display:block"><b>${esc(p.name)}</b> <small>${p.code}</small><div class="r2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="im_${p.code}" placeholder="Nayi image URL"><button class="sm g" onclick="setImg('${p.code}')">Image update</button></div><button class="sm" style="margin-top:8px" onclick="cf(this,()=>delPost('${p.code}'))">Delete post</button></div>`).join("")||'<p class="note">Koi post nahi.</p>'}
+async function setImg(c){const u=$("#im_"+c).value.trim();if(!/^https?:\/\//.test(u))return toast("Sahi image link daalo");try{await ad("setImage",{code:c,img:u});toast("Image update ho gayi")}catch(e){toast(String(e))}}
+async function delPost(c){try{await ad("delPost",{code:c});PL=0;P=await ad("posts");PL=1;ml();toast("Post delete ho gayi")}catch(e){toast(String(e))}}
+async function shAdd(){try{await ad("shAdd",{url:$("#s1").value,api:$("#s2").value,min:$("#s3").value});toast("Shortener add hua");R()}catch(e){toast(String(e))}}
+async function shDel(id){try{await ad("shDel",{id});R()}catch(e){toast(String(e))}}
+async function saveSet(){try{await ad("setSet",{channel:$("#c1").value.trim(),popup:$("#c2").value});toast("Saved")}catch(e){toast(String(e))}}
+const _R=R;R=async function(){await _R();if(tab=="man"&&$("#ml"))ml()};
+R();
+</script>
+</body>
+</html>
