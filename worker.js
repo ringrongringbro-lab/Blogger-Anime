@@ -67,7 +67,7 @@ async function fin(){b.disabled=true;b.textContent="Link aa raha hai...";try{con
 
 // ---------- Admin ----------
 async function admin(req, env, a) {
-  if (req.method != "POST") return J({error": "POST only"}, 405);
+  if (req.method != "POST") return J({error: "POST only"}, 405);
   if (await sha(req.headers.get("x-admin") || "") != await sha(env.ADMIN_PASSWORD || "\u0000")) return J({error: "Galat password"}, 401);
   const b = await req.json().catch(() => ({})), D = env.DB;
   switch (a) {
@@ -165,7 +165,4 @@ export default {
       }
       if (p.startsWith("/r/")) return ret(req, env, p.slice(3));
       if (p.startsWith("/api/admin/")) return admin(req, env, p.slice(11));
-      return new Response("Hindi Anime API", {headers: H});
-    } catch (e) { return J({error: String(e)}, 500); }
-  }
-};
+      return new Response("Hindi Anime API",
