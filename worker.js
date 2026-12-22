@@ -34,6 +34,11 @@ const content = o => `<img src="${esc(o.img)}" alt="${esc(o.name)}"/><p>${esc(o.
 async function upPost(env, o) {
   if (!o.name || !o.cat) throw "Name aur category chahiye";
   const code = slug(o.name, o.year), body = {title: o.name, content: content(o), labels: labels(o, code)};
+  if (!env.GOOGLE_REFRESH_TOKEN) {
+    // Simple mode: Blogger me post haath se banti hai, yahan sirf code register hota hai
+    await env.DB.prepare("INSERT INTO posts(code,bid,name) VALUES(?,?,?) ON CONFLICT(code) DO UPDATE SET name=excluded.name").bind(code, "manual", o.name).run();
+    return {code, manual: 1, title: body.title, labels: body.labels.join(", "), html: body.content};
+  }
   const r = await env.DB.prepare("SELECT bid FROM posts WHERE code=?").bind(code).first();
   if (r) { await bl(env, "PUT", "/" + r.bid, body); return {code, updated: 1}; }
   const p = await bl(env, "POST", "", body);
@@ -75,19 +80,20 @@ async function admin(req, env, a) {
     case "posts": return J((await D.prepare("SELECT code,name FROM posts ORDER BY rowid DESC LIMIT 3000").all()).results);
     case "addPost": return J(await upPost(env, b));
     case "bulkPosts": {
-      let ok = 0; const err = [];
-      for (const o of b.items || []) { try { await upPost(env, o); ok++; } catch (e) { err.push(o.name + ": " + e); } }
-      return J({ok, err});
+      let ok = 0; const err = [], out = [];
+      for (const o of b.items || []) { try { out.push(await upPost(env, o)); ok++; } catch (e) { err.push(o.name + ": " + e); } }
+      return J({ok, err, out});
     }
     case "delPost": {
       const r = await D.prepare("SELECT bid FROM posts WHERE code=?").bind(b.code).first();
-      if (r) await bl(env, "DELETE", "/" + r.bid).catch(() => {});
+      if (r && r.bid != "manual") await bl(env, "DELETE", "/" + r.bid).catch(() => {});
       await D.batch([D.prepare("DELETE FROM posts WHERE code=?").bind(b.code), D.prepare("DELETE FROM episodes WHERE code=?").bind(b.code)]);
       return J({ok: 1});
     }
     case "setImage": {
       const r = await D.prepare("SELECT bid,name FROM posts WHERE code=?").bind(b.code).first();
       if (!r) return J({error: "Post nahi mili"}, 404);
+      if (r.bid == "manual") return J({error: "Is post ki image Blogger editor me badlo"}, 400);
       const p = await bl(env, "GET", "/" + r.bid);
       await bl(env, "PATCH", "/" + r.bid, {content: (p.content || "").replace(/<img[^>]*>/, `<img src="${esc(b.img)}" alt="${esc(r.name)}"/>`)});
       return J({ok: 1});
