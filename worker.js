@@ -165,4 +165,7 @@ export default {
       }
       if (p.startsWith("/r/")) return ret(req, env, p.slice(3));
       if (p.startsWith("/api/admin/")) return admin(req, env, p.slice(11));
-      return new Response("Hindi Anime API",
+      return new Response("Hindi Anime API", {headers: H});
+    } catch (e) { return J({error: String(e)}, 500); }
+  }
+};
