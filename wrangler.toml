@@ -1,0 +1,12 @@
+name = "hindi-anime-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+SITE = "https://yourdomain.com"   # apni Blogger site ka link
+BIND_IP = "1"                     # "0" = IP lock band (sirf agar users ko dikkat aaye)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hindianime"
+database_id = "YAHAN_D1_ID_PASTE_KARO"
