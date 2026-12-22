@@ -9,4 +9,4 @@ BIND_IP = "1"                     # "0" = IP lock band (sirf agar users ko dikka
 [[d1_databases]]
 binding = "DB"
 database_name = "hindianime"
-database_id = "YAHAN_D1_ID_PASTE_KARO"
+database_id = "5d819977-3fce-4769-99fa-57463712a508"
